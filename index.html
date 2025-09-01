@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>توقعات كرة القدم - واجهة مركزية بسيطة</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo&display=swap" rel="stylesheet" />
+
+<style>
+  /* Reset */
+  * {
+    box-sizing: border-box;
+  }
+  body, html {
+    margin: 0; padding: 0; height: 100%;
+    font-family: 'Cairo', sans-serif;
+    background: linear-gradient(135deg, #0a1929, #142536, #1c2e42);
+    color: #eee;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #ui {
+    background: rgba(0,0,0,0.9);
+    padding: 40px 50px;
+    border-radius: 25px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 0 40px rgba(0,0,0,0.9);
+    backdrop-filter: blur(6px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-gap: 25px 35px;
+  }
+  #ui h2 {
+    grid-column: 1 / -1;
+    margin: 0 0 30px 0;
+    font-weight: 800;
+    font-size: 2.4rem;
+    text-align: center;
+    color: #00e5ff;
+    text-shadow: 0 0 15px #00e5ff, 0 0 30px #00e5ff;
+    letter-spacing: 1px;
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #a0eaff;
+    margin-bottom: 8px;
+  }
+  input[type=text], input[type=number] {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 10px;
+    border: 2px solid #00e5ff33;
+    font-size: 1.1rem;
+    background: #1a2a38;
+    color: #ffffff;
+    box-shadow: inset 0 0 10px #00e5ff44;
+    transition: all 0.3s ease;
+  }
+  input[type=text]:focus, input[type=number]:focus {
+    outline: none;
+    border-color: #00e5ff;
+    box-shadow: 0 0 20px #00e5ffcc;
+    background: #0d1a26;
+  }
+
+  .section {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    gap: 25px;
+  }
+  .team-section {
+    flex: 1;
+    background: linear-gradient(145deg, #022c43, #011f33);
+    padding: 20px 25px;
+    border-radius: 20px;
+    box-shadow: 0 0 20px #00e5ff66;
+    border: 1px solid #00e5ff44;
+  }
+  .team-section h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: #00e5ff;
+    text-align: center;
+    text-shadow: 0 0 8px #00e5ffaa;
+  }
+  .team-section label {
+    margin-top: 15px;
+  }
+
+  #predictBtn {
+    grid-column: 1 / -1;
+    margin-top: 25px;
+    padding: 16px 0;
+    background: linear-gradient(90deg, #00e5ff, #0077b6);
+    border: none;
+    border-radius: 15px;
+    color: #001f3f;
+    font-weight: 800;
+    font-size: 1.4rem;
+    cursor: pointer;
+    box-shadow: 0 0 25px #00e5ffaa;
+    transition: all 0.3s ease;
+    letter-spacing: 1px;
+  }
+  #predictBtn:hover {
+    background: linear-gradient(90deg, #0077b6, #00e5ff);
+    box-shadow: 0 0 35px #00e5ffdd;
+    transform: translateY(-2px);
+  }
+
+  #result {
+    grid-column: 1 / -1;
+    margin-top: 30px;
+    background: rgba(1, 31, 51, 0.9);
+    padding: 25px;
+    border-radius: 18px;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: #a0eaff;
+    box-shadow: 0 0 25px #00e5ff88;
+    min-height: 140px;
+    white-space: pre-line;
+    user-select: text;
+    border: 1px solid #00e5ff44;
+  }
+  #copyBtn {
+    grid-column: 1 / -1;
+    margin-top: 15px;
+    background: linear-gradient(90deg, #00bcd4, #008ba3);
+    color: #ffffff;
+    font-weight: 700;
+    border-radius: 12px;
+    padding: 12px 0;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 0 20px #00bcd4aa;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+    display: none;
+  }
+  #copyBtn:hover {
+    background: linear-gradient(90deg, #008ba3, #00bcd4);
+    transform: translateY(-1px);
+  }
+
+  .stats-display {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    font-size: 1rem;
+    color: #a0eaff;
+    opacity: 0.8;
+  }
+
+  @media (max-width: 650px) {
+    #ui {
+      max-width: 90vw;
+      grid-template-columns: 1fr;
+      padding: 30px 25px;
+    }
+    .section {
+      flex-direction: column;
+    }
+    .team-section {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="ui" role="main" aria-label="نموذج توقعات مباراة كرة القدم">
+  <h2>⚽ توقعات مباراة كرة القدم</h2>
+
+  <div class="section">
+    <div class="team-section" aria-label="معلومات الفريق المضيف">
+      <h3>🏠 الفريق المضيف</h3>
+      <label for="team1">اسم الفريق:</label>
+      <input type="text" id="team1" name="team1" placeholder="مثال: الأهلي" required autocomplete="off" />
+
+      <label for="matches1">عدد المباريات الأخيرة:</label>
+      <input type="number" id="matches1" name="matches1" min="1" value="5" required />
+
+      <label for="goalsScored1">الأهداف المسجلة:</label>
+      <input type="number" id="goalsScored1" name="goalsScored1" min="0" value="10" required />
+
+      <label for="goalsConceded1">الأهداف المستقبلة:</label>
+      <input type="number" id="goalsConceded1" name="goalsConceded1" min="0" value="5" required />
+    </div>
+
+    <div class="team-section" aria-label="معلومات الفريق الضيف">
+      <h3>✈️ الفريق الضيف</h3>
+      <label for="team2">اسم الفريق:</label>
+      <input type="text" id="team2" name="team2" placeholder="مثال: الزمالك" required autocomplete="off" />
+
+      <label for="matches2">عدد المباريات الأخيرة:</label>
+      <input type="number" id="matches2" name="matches2" min="1" value="5" required />
+
+      <label for="goalsScored2">الأهداف المسجلة:</label>
+      <input type="number" id="goalsScored2" name="goalsScored2" min="0" value="8" required />
+
+      <label for="goalsConceded2">الأهداف المستقبلة:</label>
+      <input type="number" id="goalsConceded2" name="goalsConceded2" min="0" value="7" required />
+    </div>
+  </div>
+
+  <button id="predictBtn" aria-label="احسب التوقع">⚡ احسب التوقع</button>
+
+  <div id="result" aria-live="polite" aria-atomic="true"></div>
+  <button id="copyBtn" aria-label="نسخ التوقع">📋 نسخ التوقع</button>
+
+  <div class="stats-display">
+    <span id="stats1">متوسط الفريق المضيف: --</span>
+    <span id="stats2">متوسط الفريق الضيف: --</span>
+  </div>
+</div>
+
+<script>
+  const predictions = {
+    1: "1C", 2: "1/M", 3: "FST30", 4: "NG", 5: "P1.5",
+    6: "2MT", 7: "NG2", 8: "2/M", 9: "G30", 10: "P0.5",
+    11: "2H M1.5", 12: "DC 1X", 13: "AnytimeGoal2", 14: "C+8.5", 15: "PMT",
+    16: "4+ B", 17: "M0.5", 18: "2-3 B", 19: "1H M1.5", 20: "X/P",
+    21: "2/P", 22: "1MT/P.05", 23: "2/1", 24: "XMT", 25: "ScoreBothH",
+    26: "G15", 27: "1FT", 28: "BOTH H", 29: "2H", 30: "+4B",
+    31: "M2.5", 32: "EvenGoals", 33: "P2.5", 34: "0-1 B", 35: "1H",
+    36: "C-8.5", 37: "AB", 38: "1/P", 39: "AnytimeGoal1", 40: "M1.5",
+    41: "PRO E1", 42: "FST15", 43: "DC 12", 44: "AH -1.5", 45: "Y+3.5",
+    46: "AH +1.5", 47: "P4.5", 48: "NoGoal", 49: "MMT", 50: "M4.5",
+    51: "GG", 52: "XFT", 53: "OddGoals", 54: "M3.5", 55: "01/2",
+    56: "RC", 57: "DC X2", 58: "PRO E2", 59: "2C", 60: "bb",
+    61: "WinBothH", 62: "P3.5", 63: "FST", 64: "LST", 65: "NG1",
+    66: "XH", 67: "2FT"
+  };
+
+  function calculatePrediction(data) {
+    const {
+      matches1, goalsScored1, goalsConceded1,
+      matches2, goalsScored2, goalsConceded2
+    } = data;
+
+    const avgScored1 = goalsScored1 / Math.max(matches1, 1);
+    const avgConceded1 = goalsConceded1 / Math.max(matches1, 1);
+
+    const avgScored2 = goalsScored2 / Math.max(matches2, 1);
+    const avgConceded2 = goalsConceded2 / Math.max(matches2, 1);
+
+    const scoreIndex = Math.floor((avgScored1 - avgConceded2 + avgScored2 - avgConceded1) * 10);
+    const predIndex = ((scoreIndex % 67) + 67) % 67 + 1;
+
+    return {
+      code: predIndex,
+      prediction: predictions[predIndex] || "لا يوجد توقع",
+      avgScored1: avgScored1.toFixed(2),
+      avgConceded1: avgConceded1.toFixed(2),
+      avgScored2: avgScored2.toFixed(2),
+      avgConceded2: avgConceded2.toFixed(2)
+    };
+  }
+
+  const predictBtn = document.getElementById('predictBtn');
+  const resultDiv = document.getElementById('result');
+  const copyBtn = document.getElementById('copyBtn');
+  const stats1 = document.getElementById('stats1');
+  const stats2 = document.getElementById('stats2');
+
+  predictBtn.addEventListener('click', () => {
+    const team1 = document.getElementById('team1').value.trim();
+    const team2 = document.getElementById('team2').value.trim();
+
+    if (!team1 || !team2) {
+      alert('يرجى إدخال أسماء الفريقين.');
+      return;
+    }
+
+    const matches1 = parseInt(document.getElementById('matches1').value);
+    const goalsScored1 = parseInt(document.getElementById('goalsScored1').value);
+    const goalsConceded1 = parseInt(document.getElementById('goalsConceded1').value);
+
+    const matches2 = parseInt(document.getElementById('matches2').value);
+    const goalsScored2 = parseInt(document.getElementById('goalsScored2').value);
+    const goalsConceded2 = parseInt(document.getElementById('goalsConceded2').value);
+
+    if ([matches1, goalsScored1, goalsConceded1, matches2, goalsScored2, goalsConceded2].some(v => isNaN(v) || v < 0)) {
+      alert('يرجى إدخال أرقام صحيحة للمباريات والأهداف.');
+      return;
+    }
+
+    const prediction = calculatePrediction({
+      matches1, goalsScored1, goalsConceded1,
+      matches2, goalsScored2, goalsConceded2
+    });
+
+    const now = new Date();
+    const timestamp = now.toLocaleString('ar-EG', { hour12: false });
+
+    const text = `⚽ توقع المباراة ⚽
+    
+الفريق المضيف: ${team1}
+الفريق الضيف: ${team2}
+
+📊 المتوسطات:
+- ${team1}: ${prediction.avgScored1} هجوم / ${prediction.avgConceded1} دفاع
+- ${team2}: ${prediction.avgScored2} هجوم / ${prediction.avgConceded2} دفاع
+
+🎯 التوقع:
+الكود: ${prediction.code}
+التوقع النهائي: ${prediction.prediction}
+
+⏰ الوقت: ${timestamp}`;
+
+    resultDiv.textContent = text;
+    copyBtn.style.display = 'inline-block';
+
+    stats1.textContent = `${team1}: ${prediction.avgScored1}⚽ ${prediction.avgConceded1}❌`;
+    stats2.textContent = `${team2}: ${prediction.avgScored2}⚽ ${prediction.avgConceded2}❌`;
+  });
+
+  copyBtn.addEventListener('click', () => {
+    if (resultDiv.textContent.trim() === '') return;
+    navigator.clipboard.writeText(resultDiv.textContent).then(() => {
+      copyBtn.textContent = 'تم النسخ!';
+      setTimeout(() => copyBtn.textContent = '📋 نسخ التوقع', 2000);
+    });
+  });
+</script>
+
+</body>
+</html>
